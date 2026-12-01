@@ -1,17 +1,29 @@
+import random
+
 import pandas as pd
-import numpy as np
 from sklearn.datasets import load_iris
 from IPython.display import display
 
 def random_splitter(x, y, train_percentage, random_state=32):
-    rng = np.random.default_rng(random_state)
-    indices = np.arange(len(x))
+    if len(x) != len(y):
+        raise ValueError("x ve y aynı sayıda örnek içermeli.")
+    if not 0 <= train_percentage <= 100:
+        raise ValueError("train_percentage 0 ile 100 arasında olmalı.")
 
-    PERCENTAGE = train_percentage
-    SIZE = int(indices.size * (PERCENTAGE / 100))
+    rng = random.Random(random_state)
+    train_size = int(len(x) * (train_percentage / 100))
+    train_indices = []
+    test_indices = []
 
-    train_indices = rng.choice(indices, size=SIZE, replace=False)
-    test_indices = np.setdiff1d(indices, train_indices)
+    for index in range(len(x)):
+        remaining_samples = len(x) - index
+        remaining_train = train_size - len(train_indices)
+
+        # Kalan eğitim kontenjanına göre her örneği yalnızca bir kez seç.
+        if rng.random() < remaining_train / remaining_samples:
+            train_indices.append(index)
+        else:
+            test_indices.append(index)
 
     x_train = x[train_indices]
     x_test = x[test_indices]
